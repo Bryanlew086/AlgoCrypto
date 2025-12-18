@@ -15,6 +15,54 @@
       "side": "buy",
       "timestamp": 1764707217243,
       "entryPrice": 91343.2
+    },
+    {
+      "orderId": "5acc5638-9439-49c7-a0ea-56bbf6f3758a",
+      "strategy": "Bollinger_Bands",
+      "symbol": "BTC/USDT",
+      "side": "buy",
+      "timestamp": 1764742448186,
+      "entryPrice": 93650.0
+    },
+    {
+      "orderId": "0d012a8f-0b3e-4100-b7f4-71f7c1ece3e8",
+      "strategy": "Bollinger_Bands",
+      "symbol": "BTC/USDT",
+      "side": "sell",
+      "timestamp": 1764742654902,
+      "entryPrice": 93766.0
+    },
+    {
+      "orderId": "7cfa437b-4da9-454b-b477-d93901ec5984",
+      "strategy": "Bollinger_Bands",
+      "symbol": "BTC/USDT",
+      "side": "sell",
+      "timestamp": 1764742655082,
+      "entryPrice": 93766.0
+    },
+    {
+      "orderId": "e240d9e2-af6c-4a09-b4c8-9eca3a5f4486",
+      "strategy": "Bollinger_Bands",
+      "symbol": "BTC/USDT",
+      "side": "sell",
+      "timestamp": 1764742655876,
+      "entryPrice": 93766.0
+    },
+    {
+      "orderId": "ced79417-b56a-4864-b5bb-719b50a3d6ff",
+      "strategy": "Bollinger_Bands",
+      "symbol": "BTC/USDT",
+      "side": "sell",
+      "timestamp": 1765622302479,
+      "entryPrice": 90505.4
+    },
+    {
+      "orderId": "6873f60c-d66c-4049-a04e-cac658009684",
+      "strategy": "Bollinger_Bands",
+      "symbol": "BTC/USDT",
+      "side": "sell",
+      "timestamp": 1765697799553,
+      "entryPrice": 90086.9
     }
   ]
 }

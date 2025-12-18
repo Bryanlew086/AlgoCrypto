@@ -1520,7 +1520,8 @@ class LiveTradingBot:
     """
     
     def __init__(self, strategy_name: str = None, symbol: str = None, 
-                 use_demo: bool = None, check_interval: int = None, timeframe: str = None):
+                 use_demo: bool = None, check_interval: int = None, timeframe: str = None,
+                 respect_enabled_flag: bool = True):
         """
         Initialize live trading bot
         
@@ -1530,6 +1531,8 @@ class LiveTradingBot:
             use_demo: Use demo trading account (None = auto-detect from config)
             check_interval: How often to check for signals (seconds)
             timeframe: Timeframe for OHLCV data (e.g., '1m', '5m', '15m', '1h', '4h', '1d')
+            respect_enabled_flag: If True, check 'enabled' flag in config (for frontend control).
+                                 If False, ignore 'enabled' flag (for direct terminal/VS Code runs)
         """
         # Load configuration from trading_config.json (frontend-controlled)
         trading_config = config.load_trading_config()
@@ -1551,6 +1554,11 @@ class LiveTradingBot:
         self.config_reload_interval = 30  # Reload config every 30 seconds
         self.last_config_reload = 0
         
+        # Store whether to respect the 'enabled' flag in config
+        # When running directly from terminal/VS Code, ignore the enabled flag
+        # When running via frontend API, respect the enabled flag for control
+        self.respect_enabled_flag = respect_enabled_flag
+        
         # Load hedge mode setting
         hedge_mode = trading_config.get('hedge_mode', False)
         
@@ -1564,6 +1572,12 @@ class LiveTradingBot:
         log.info(f"🔒 Mode: {'DEMO TRADING (Safe for Testing)' if self.use_demo else '⚠️  LIVE TRADING (Real Money!)'}")
         log.info(f"⏱️  Check Interval: {self.check_interval} seconds")
         log.info(f"📁 Config Source: trading_config.json (auto-reloads every 30s)")
+        if self.respect_enabled_flag:
+            log.info(f"🔐 Frontend Control: ENABLED (will respect 'enabled' flag in config)")
+            log.info(f"   The bot will wait if 'enabled': false in trading_config.json")
+        else:
+            log.info(f"🔓 Direct Mode: Running independently (ignoring 'enabled' flag)")
+            log.info(f"   You can run even if frontend has set 'enabled': false")
         if hedge_mode:
             log.info(f"🔄 HEDGE MODE: ENABLED (Both LONG and SHORT positions can coexist)")
             log.warning("⚠️  IMPORTANT: Make sure Hedge Mode is enabled on your Bybit account!")
@@ -1946,9 +1960,10 @@ class LiveTradingBot:
                             self.check_interval = trading_config.get('check_interval', self.check_interval)
                             log.info(f"🔄 Check interval updated from config: {old_interval}s → {self.check_interval}s")
                         
-                        # Check if trading is disabled
-                        if not trading_config.get('enabled', True):
+                        # Check if trading is disabled (only if respect_enabled_flag is True)
+                        if self.respect_enabled_flag and not trading_config.get('enabled', True):
                             log.warning("⚠️  Trading is DISABLED in config file. Waiting...")
+                            log.info("   (Running in frontend-controlled mode - set 'enabled': true in config to continue)")
                             time.sleep(10)
                             continue
                         
@@ -2394,7 +2409,8 @@ def run_strategy_trading(strategy_name: str, data_path: str, symbol: str = 'BTC/
 
 
 def run_live_bot(strategy_name: str = None, symbol: str = None, 
-                 use_demo: bool = None, check_interval: int = None, timeframe: str = None):
+                 use_demo: bool = None, check_interval: int = None, timeframe: str = None,
+                 respect_enabled_flag: bool = False):
     """
     Run the live trading bot (monitors for signals and executes trades)
     
@@ -2404,6 +2420,9 @@ def run_live_bot(strategy_name: str = None, symbol: str = None,
         use_demo: Use demo trading (None = auto-detect from config)
         check_interval: How often to check for signals (seconds)
         timeframe: Timeframe for OHLCV data (e.g., '1m', '5m', '15m', '1h', '4h', '1d')
+        respect_enabled_flag: If True, check 'enabled' flag in config (for frontend control).
+                            If False, ignore 'enabled' flag (for direct terminal/VS Code runs).
+                            Default: False (direct mode)
     """
     # Configure logging
     logging.basicConfig(
@@ -2457,7 +2476,8 @@ def run_live_bot(strategy_name: str = None, symbol: str = None,
             symbol=symbol,
             use_demo=use_demo,
             check_interval=check_interval,
-            timeframe=timeframe
+            timeframe=timeframe,
+            respect_enabled_flag=respect_enabled_flag
         )
         bot.run()
     except Exception as e:
@@ -2488,8 +2508,13 @@ if __name__ == "__main__":
         check_interval = int(sys.argv[5]) if len(sys.argv) > 5 else None
         use_demo = False if len(sys.argv) > 6 and sys.argv[6] == '--live' else None
         
+        # When running directly from terminal/VS Code, ignore the 'enabled' flag
+        # This allows running even if frontend has set enabled=false
+        respect_enabled_flag = '--frontend-mode' in sys.argv  # Only respect if explicitly requested
+        
         run_live_bot(strategy_name=strategy_name, symbol=symbol, 
-                    use_demo=use_demo, check_interval=check_interval, timeframe=timeframe)
+                    use_demo=use_demo, check_interval=check_interval, timeframe=timeframe,
+                    respect_enabled_flag=respect_enabled_flag)
     else:
         # Simulation mode (default) - uses historical CSV data
         # NOTE: Simulation mode uses hardcoded CSV file (1h data)

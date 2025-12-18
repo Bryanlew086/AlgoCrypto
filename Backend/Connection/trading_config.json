@@ -1,10 +1,10 @@
 {
   "timeframe": "1m",
-  "strategy": "RSI",
+  "strategy": "Bollinger_Bands",
   "symbol": "BTC/USDT",
   "check_interval": 60,
   "enabled": false,
   "quantity_btc": null,
   "hedge_mode": true,
-  "last_updated": "2025-12-02T20:27:22.297Z"
+  "last_updated": "2025-12-13T10:43:42.116Z"
 }
